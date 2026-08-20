@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyOS: Chapter Tracker</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    /* Use the cool background */
+    background: #070b14 url('./assets/bg.svg') no-repeat center center fixed;
+    background-size: cover;
+    color: white;
+}
+button { cursor: pointer; }
+
+/* HEADER */
+header {
+    padding: 30px 20px;
+    text-align: center;
+    position: relative;
+    /* subtle glass effect for header */
+    background: rgba(7, 11, 20, 0.4);
+    backdrop-filter: blur(5px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+header h1 {
+    margin: 10px 0 5px 0;
+    font-size: 30px;
+}
+header p { color: #9aa7ba; margin-top: 0; }
+
+.header-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+.action-btn {
+    background: rgba(30, 41, 59, 0.8);
+    backdrop-filter: blur(4px);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.action-btn:hover {
+    background: rgba(51, 65, 85, 0.9);
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+.danger-btn { color: #f87171; }
+.danger-btn:hover {
+    background: rgba(127, 29, 29, 0.8);
+    color: white;
+    border-color: #ef4444;
+}
+
+/* HOME */
+.container {
+    width: 95%;
+    max-width: 1100px;
+    margin: auto;
+    padding-bottom: 50px;
+}
+.subject-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    margin-top: 40px;
+}
+
+/* GLASSMORPHISM CARDS */
+.subject-card {
+    padding: 35px 30px;
+    border-radius: 20px;
+    background: rgba(16, 24, 39, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    text-align: center;
+    transition: all 0.3s ease;
+}
+.subject-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    background: rgba(20, 30, 50, 0.75);
+}
+.subject-card h2 { margin-top: 0; font-size: 24px; }
+.subject-card button {
+    margin-top: 25px;
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: linear-gradient(135deg, #1d293b, #0f172a);
+    color: white;
+    font-weight: bold;
+    font-size: 15px;
+    transition: 0.2s;
+}
+.subject-card button:hover {
+    background: linear-gradient(135deg, #35e36c, #10b981);
+    color: #000;
+    border-color: transparent;
+}
+
+/* SUBJECT PAGE */
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    margin-top: 20px;
+}
+.back-btn {
+    background: rgba(23, 34, 53, 0.7);
+    backdrop-filter: blur(8px);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+.back-btn:hover { background: rgba(30, 41, 59, 0.9); border-color: rgba(255,255,255,0.3); }
+.chapter-list { display: flex; flex-direction: column; gap: 12px; }
+.chapter {
+    background: rgba(16, 24, 39, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: 0.2s;
+    cursor: pointer;
+}
+.chapter:hover {
+    border-color: rgba(53, 227, 108, 0.5);
+    background: rgba(23, 34, 53, 0.8);
+    transform: translateX(4px);
+}
+.chapter-name { font-weight: bold; font-size: 16px; }
+.chapter-progress { color: #94a3b8; font-size: 13px; margin-top: 6px; }
+
+/* CHAPTER PAGE */
+.chapter-box {
+    background: rgba(16, 24, 39, 0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+.chapter-title {
+    padding: 25px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    background: rgba(0,0,0,0.2);
+}
+.chapter-title h3 { margin-top: 0; margin-bottom: 8px; font-size: 20px; }
+.chapter-title p { margin: 0; color: #35e36c; font-weight: bold; }
+.task {
+    padding: 20px 25px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.task:hover { background: rgba(255,255,255,0.03); }
+.task:last-child { border-bottom: none; }
+.task input {
+    width: 22px;
+    height: 22px;
+    accent-color: #35e36c;
+    cursor: pointer;
+}
+.task span { font-size: 16px; transition: 0.2s; }
+.completed {
+    color: #35e36c;
+    text-decoration: line-through;
+    opacity: 0.7;
+}
+
+/* HIDDEN */
+.page { display: none; animation: fadeIn 0.4s ease forwards; }
+.page.active { display: block; }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* MOBILE */
+@media(max-width:750px) {
+    .subject-container { grid-template-columns: 1fr; }
+    header h1 { font-size: 24px; }
+    .chapter { padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <img src="assets/logo.svg" alt="StudyOS Logo">
+    <h1>NEET Chapter Tracker &#128218;</h1>
+    <p>Track exactly what you have completed</p>
+    
+    <div class="header-actions">
+        <button class="action-btn" onclick="exportData()">&#128190; Backup Data</button>
+        <button class="action-btn danger-btn" onclick="resetProgress()">&#9888;&#65039; Reset All</button>
+    </div>
+</header>
+
+<div class="container">
+
+<!-- ================= HOME ================= -->
+<section id="homePage" class="page active">
+    <div class="subject-container">
+        <div class="subject-card">
+            <h2>&#129516; Biology</h2>
+            <p>Chapter-wise Biology tracker</p>
+            <button onclick="openSubject('biology')">Open Biology &#10145;&#65039;</button>
+        </div>
+        <div class="subject-card">
+            <h2>&#129518; Chemistry</h2>
+            <p>Chapter-wise Chemistry tracker</p>
+            <button onclick="openSubject('chemistry')">Open Chemistry &#10145;&#65039;</button>
+        </div>
+        <div class="subject-card">
+            <h2>&#9883;&#65039; Physics</h2>
+            <p>Chapter-wise Physics tracker</p>
+            <button onclick="openSubject('physics')">Open Physics &#10145;&#65039;</button>
+        </div>
+    </div>
+</section>
+
+<!-- ================= SUBJECT PAGE ================= -->
+<section id="subjectPage" class="page">
+    <div class="topbar">
+        <button class="back-btn" onclick="goHome()">&#11013;&#65039; Home</button>
+        <h2 id="subjectTitle"></h2>
+    </div>
+    <div id="chapterList" class="chapter-list"></div>
+</section>
+
+<!-- ================= CHAPTER PAGE ================= -->
+<section id="chapterPage" class="page">
+    <div class="topbar">
+        <button class="back-btn" onclick="backToChapters()">&#11013;&#65039; Chapters</button>
+        <h2 id="chapterTitle"></h2>
+    </div>
+    <div class="chapter-box">
+        <div class="chapter-title">
+            <h3>What have you completed?</h3>
+            <p id="chapterProgress">0 / 0 completed</p>
+        </div>
+        <div id="taskList"></div>
+    </div>
+</section>
+
+</div>
+
+<script>
+const data = {
+    biology: {
+        name: "Biology",
+        tasks: [
+            "39 Year PYQs", "Allen Modules", "Allen Race", 
+            "Allen Edge", "Allen NCR", "Know Your NCERT", "NCERT Maps"
+        ],
+        chapters: [
+            "The Living World", "Biological Classification", "Plant Kingdom", "Animal Kingdom",
+            "Morphology of Flowering Plants", "Anatomy of Flowering Plants", "Structural Organisation in Animals",
+            "Cell: The Unit of Life", "Biomolecules", "Cell Cycle and Cell Division",
+            "Photosynthesis in Higher Plants", "Respiration in Plants", "Plant Growth and Development",
+            "Breathing and Exchange of Gases", "Body Fluids and Circulation", "Excretory Products and Their Elimination",
+            "Locomotion and Movement", "Neural Control and Coordination", "Chemical Coordination and Integration",
+            "Sexual Reproduction in Flowering Plants", "Human Reproduction", "Reproductive Health",
+            "Principles of Inheritance and Variation", "Molecular Basis of Inheritance", "Evolution",
+            "Human Health and Disease", "Microbes in Human Welfare",
+            "Biotechnology: Principles and Processes", "Biotechnology and its Applications",
+            "Organisms and Populations", "Ecosystem", "Biodiversity and Conservation"
+        ]
+    },
+    chemistry: {
+        name: "Chemistry",
+        tasks: [
+            "39 Year PYQs", "Allen Modules", "Allen Race", 
+            "Allen Edge", "NCERT Maps", "25-26 JEE PYQs"
+        ],
+        chapters: [
+            "Some Basic Concepts of Chemistry", "Atomic Structure", "Chemical Thermodynamics",
+            "Solutions", "Chemical Equilibrium", "Ionic Equilibrium", "Redox Reaction",
+            "Electrochemistry", "Chemical Kinetics", "Classification of Elements and Periodicity in Properties",
+            "Chemical Bonding and Molecular Structure", "P-Block Elements", "D- and F-Block Elements",
+            "Coordination Compounds", "Principles of Qualitative Analysis", "Practical Chemistry",
+            "Organic Chemistry - Some Basic Principles and Techniques", "Hydrocarbons",
+            "Haloalkanes and Haloarenes", "Alcohols, Phenols and Ethers",
+            "Aldehydes, Ketones and Carboxylic Acids", "Amines", "Biomolecules"
+        ]
+    },
+    physics: {
+        name: "Physics",
+        tasks: [
+            "39 Year PYQs", "Allen Modules", "Allen Race", 
+            "Allen Edge", "NCERT Maps", "25-26 JEE PYQs"
+        ],
+        chapters: [
+            "Physics and Measurement", "Motion in Straight Line", "Motion in Plane", "Laws of Motion",
+            "Circular Motion", "Work, Energy and Power", "COM and Collision", "Rotational Motion",
+            "Gravitation", "Mechanical Properties of Solids", "Mechanical Properties of Fluids",
+            "Thermodynamics", "Kinetic Theory of Gases", "Oscillation", "Waves", "Electrostatics",
+            "Capacitance", "Current Electricity", "Magnetic Effect of Current", "Magnetism and Matter",
+            "Electromagnetic Induction", "Alternating Current", "Electromagnetic Waves", "Ray Optics",
+            "Wave Optics", "Dual Nature of Matter and Radiation", "Atom", "Nucleus", "Semiconductor",
+            "Experimental Skills"
+        ]
+    }
+};
+
+let currentSubject = null;
+let currentChapter = null;
+let progress = JSON.parse(localStorage.getItem("neetProgress")) || {};
+
+function goHome() {
+    hideAllPages();
+    document.getElementById("homePage").classList.add("active");
+}
+
+function openSubject(subject) {
+    currentSubject = subject;
+    hideAllPages();
+    document.getElementById("subjectPage").classList.add("active");
+    document.getElementById("subjectTitle").innerText = data[subject].name;
+    showChapters(subject);
+}
+
+function showChapters(subject) {
+    const list = document.getElementById("chapterList");
+    list.innerHTML = "";
+    data[subject].chapters.forEach((chapter, index) => {
+        const div = document.createElement("div");
+        div.className = "chapter";
+        const chapterProgress = getChapterProgress(subject, index);
+        const icon = chapterProgress.completed === chapterProgress.total ? "&#9989;" : "&#9203;";
+        div.innerHTML = `
+            <div>
+                <div class="chapter-name">${index + 1}. ${chapter}</div>
+                <div class="chapter-progress">${chapterProgress.completed} / ${chapterProgress.total} completed</div>
+            </div>
+            <div style="font-size: 22px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));">${icon}</div>
+        `;
+        div.onclick = function() { openChapter(subject, index); };
+        list.appendChild(div);
+    });
+}
+
+function openChapter(subject, chapterIndex) {
+    currentSubject = subject;
+    currentChapter = chapterIndex;
+    hideAllPages();
+    document.getElementById("chapterPage").classList.add("active");
+    document.getElementById("chapterTitle").innerText = `${chapterIndex + 1}. ${data[subject].chapters[chapterIndex]}`;
+    showTasks();
+}
+
+function showTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+    const tasks = data[currentSubject].tasks;
+    tasks.forEach(task => {
+        const row = document.createElement("label");
+        row.className = "task";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = isTaskCompleted(currentSubject, currentChapter, task);
+        const text = document.createElement("span");
+        text.innerText = task;
+        if (checkbox.checked) text.classList.add("completed");
+        
+        checkbox.onchange = function() {
+            saveTask(currentSubject, currentChapter, task, checkbox.checked);
+            if (checkbox.checked) text.classList.add("completed");
+            else text.classList.remove("completed");
+            updateChapterProgress();
+        };
+        row.appendChild(checkbox);
+        row.appendChild(text);
+        list.appendChild(row);
+    });
+    updateChapterProgress();
+}
+
+function saveTask(subject, chapter, task, value) {
+    if (!progress[subject]) progress[subject] = {};
+    if (!progress[subject][chapter]) progress[subject][chapter] = {};
+    progress[subject][chapter][task] = value;
+    localStorage.setItem("neetProgress", JSON.stringify(progress));
+}
+
+function isTaskCompleted(subject, chapter, task) {
+    return !!(progress[subject] && progress[subject][chapter] && progress[subject][chapter][task]);
+}
+
+function getChapterProgress(subject, chapter) {
+    const tasks = data[subject].tasks;
+    let completed = 0;
+    tasks.forEach(task => {
+        if (isTaskCompleted(subject, chapter, task)) completed++;
+    });
+    return { completed: completed, total: tasks.length };
+}
+
+function updateChapterProgress() {
+    const p = getChapterProgress(currentSubject, currentChapter);
+    document.getElementById("chapterProgress").innerText = `${p.completed} / ${p.total} Tasks Completed`;
+}
+
+function backToChapters() { openSubject(currentSubject); }
+
+function hideAllPages() {
+    document.querySelectorAll(".page").forEach(page => { page.classList.remove("active"); });
+}
+
+function resetProgress() {
+    if (confirm("WARNING: Are you sure you want to reset ALL your progress? This cannot be undone!")) {
+        localStorage.removeItem("neetProgress");
+        progress = {}; 
+        alert("All progress has been reset.");
+        goHome(); 
+    }
+}
+
+function exportData() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(progress));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", "neet_tracker_backup.json");
+    document.body.appendChild(downloadAnchorNode); 
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+}
+</script>
+</body>
+</html>
